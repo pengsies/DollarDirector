@@ -84,6 +84,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                       value: _filterAssetId,
                       decoration: const InputDecoration(labelText: 'Asset'),
                       dropdownColor: AppColors.surface,
+                      borderRadius: BorderRadius.circular(8),
                       items: [
                         const DropdownMenuItem(value: null, child: Text('All assets')),
                         ...assets.map((a) => DropdownMenuItem(value: a.id, child: Text(a.name))),
@@ -98,6 +99,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     value: _filterType,
                     decoration: const InputDecoration(labelText: 'Type'),
                     dropdownColor: AppColors.surface,
+                    borderRadius: BorderRadius.circular(8),
                     items: const [
                       DropdownMenuItem(value: 'all', child: Text('All')),
                       DropdownMenuItem(value: 'add', child: Text('Add')),
@@ -123,6 +125,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
           Expanded(
             child: txnsAsync.when(
               data: (txns) {
+                final assetsMap = {
+                  for (final a in assetsAsync.valueOrNull ?? <AssetsTableData>[]) a.id: a.type
+                };
                 final filtered = txns.where((t) {
                   if (_filterAssetId != null && t.assetId != _filterAssetId) return false;
                   if (_filterType != 'all' && t.type != _filterType) return false;
@@ -138,7 +143,10 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   itemCount: filtered.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 8),
-                  itemBuilder: (_, i) => _TxnTile(txn: filtered[i]),
+                  itemBuilder: (_, i) => _TxnTile(
+                    txn: filtered[i],
+                    assetType: assetsMap[filtered[i].assetId],
+                  ),
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
@@ -169,7 +177,20 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
 
 class _TxnTile extends StatelessWidget {
   final TransactionsTableData txn;
-  const _TxnTile({required this.txn});
+  final String? assetType;
+  const _TxnTile({required this.txn, this.assetType});
+
+  String _assetTypeLabel(String type) {
+    return switch (type) {
+      'cash' => 'Cash',
+      'investments' => 'Investments',
+      'savings' => 'Savings',
+      'cards' => 'Cards',
+      'loyalty' => 'Loyalty',
+      'custom' => 'Custom',
+      _ => type[0].toUpperCase() + type.substring(1),
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -187,6 +208,8 @@ class _TxnTile extends StatelessWidget {
         chipColor = AppColors.info;
         typeLabel = 'Created';
     }
+
+    final signedAmount = type == TransactionType.subtract ? -txn.amount : txn.amount;
 
     return AppCard(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -206,7 +229,22 @@ class _TxnTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(txn.assetName, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                Row(
+                  children: [
+                    Text(txn.assetName, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    if (assetType != null) ...[
+                      const SizedBox(width: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                        decoration: BoxDecoration(
+                          color: AppColors.border,
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                        child: Text(_assetTypeLabel(assetType!), style: const TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+                      ),
+                    ],
+                  ],
+                ),
                 Text(txn.description, style: const TextStyle(fontSize: 13), maxLines: 1, overflow: TextOverflow.ellipsis),
               ],
             ),
@@ -215,7 +253,7 @@ class _TxnTile extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              CurrencyText(txn.amount, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              CurrencyText(signedAmount, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600), showSign: true, colored: true),
               RelativeTime(txn.date),
             ],
           ),
@@ -288,6 +326,7 @@ class _AddTransactionSheetState extends State<_AddTransactionSheet> {
                 value: _selectedAssetId,
                 decoration: const InputDecoration(labelText: 'Asset'),
                 dropdownColor: AppColors.surface,
+                borderRadius: BorderRadius.circular(8),
                 items: assets.map((a) => DropdownMenuItem(value: a.id, child: Text(a.name))).toList(),
                 onChanged: (v) {
                   setState(() {
@@ -305,6 +344,7 @@ class _AddTransactionSheetState extends State<_AddTransactionSheet> {
               value: _type,
               decoration: const InputDecoration(labelText: 'Type'),
               dropdownColor: AppColors.surface,
+              borderRadius: BorderRadius.circular(8),
               items: const [
                 DropdownMenuItem(value: TransactionType.add, child: Text('Add')),
                 DropdownMenuItem(value: TransactionType.subtract, child: Text('Subtract')),

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/providers/accent_color_provider.dart';
 import '../../core/providers/database_provider.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
@@ -20,11 +21,10 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _SectionHeader('Account'),
-          _AccountCard(),
-          const SizedBox(height: 16),
           _SectionHeader('Appearance'),
           _AppearanceCard(),
+          const SizedBox(height: 12),
+          _AccentColorCard(),
           const SizedBox(height: 16),
           _SectionHeader('Preferences'),
           _PreferencesCard(),
@@ -56,148 +56,6 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-class _AccountCard extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final authAsync = ref.watch(authNotifierProvider);
-    return AppCard(
-      child: authAsync.when(
-        data: (user) => user != null ? _SignedIn(user: user) : _SignedOut(),
-        loading: () => const CircularProgressIndicator(),
-        error: (_, _) => _SignedOut(),
-      ),
-    );
-  }
-}
-
-class _SignedIn extends ConsumerWidget {
-  final Map<String, dynamic> user;
-  const _SignedIn({required this.user});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final email = user['email'] as String;
-    final at = DateTime.tryParse(user['signedInAt'] as String? ?? '');
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('Signed in as $email', style: const TextStyle(color: AppColors.primary, fontSize: 14)),
-        if (at != null) ...[
-          const SizedBox(height: 4),
-          Text(
-            'Since ${at.year}-${at.month.toString().padLeft(2, '0')}-${at.day.toString().padLeft(2, '0')}',
-            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-          ),
-        ],
-        const SizedBox(height: 8),
-        TextButton(
-          onPressed: () => ref.read(authNotifierProvider.notifier).signOut(),
-          child: const Text('Sign Out', style: TextStyle(color: AppColors.danger)),
-        ),
-      ],
-    );
-  }
-}
-
-class _SignedOut extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Row(
-      children: [
-        const Expanded(
-          child: Text('Not signed in', style: TextStyle(color: AppColors.textSecondary, fontSize: 14)),
-        ),
-        TextButton(
-          onPressed: () => _showSignInSheet(context, ref),
-          child: const Text('Sign In'),
-        ),
-      ],
-    );
-  }
-
-  void _showSignInSheet(BuildContext context, WidgetRef ref) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
-      ),
-      builder: (_) => _SignInSheet(ref: ref),
-    );
-  }
-}
-
-class _SignInSheet extends StatefulWidget {
-  final WidgetRef ref;
-  const _SignInSheet({required this.ref});
-
-  @override
-  State<_SignInSheet> createState() => _SignInSheetState();
-}
-
-class _SignInSheetState extends State<_SignInSheet> {
-  final _emailCtrl = TextEditingController();
-  final _passCtrl = TextEditingController();
-  bool _loading = false;
-
-  @override
-  void dispose() {
-    _emailCtrl.dispose();
-    _passCtrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(
-        left: 16, right: 16, top: 24,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Sign In', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _emailCtrl,
-            decoration: const InputDecoration(labelText: 'Email'),
-            keyboardType: TextInputType.emailAddress,
-            style: const TextStyle(fontSize: 16),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _passCtrl,
-            decoration: const InputDecoration(labelText: 'Password'),
-            obscureText: true,
-            style: const TextStyle(fontSize: 16),
-          ),
-          const SizedBox(height: 20),
-          ElevatedButton(
-            onPressed: _loading
-                ? null
-                : () async {
-                    if (_emailCtrl.text.trim().isEmpty) return;
-                    final nav = Navigator.of(context);
-                    setState(() => _loading = true);
-                    await widget.ref
-                        .read(authNotifierProvider.notifier)
-                        .signIn(_emailCtrl.text.trim());
-                    if (!mounted) return;
-                    nav.pop();
-                  },
-            child: _loading
-                ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black))
-                : const Text('Sign In'),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _AppearanceCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -209,6 +67,48 @@ class _AppearanceCard extends ConsumerWidget {
           Switch(
             value: isLight,
             onChanged: (_) => ref.read(themeNotifierProvider.notifier).toggle(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AccentColorCard extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final current = ref.watch(accentColorProvider);
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Accent color', style: TextStyle(fontSize: 14)),
+          const SizedBox(height: 12),
+          Row(
+            children: kAccentPresets.map((color) {
+              final selected = current.value == color.value;
+              return GestureDetector(
+                onTap: () => ref.read(accentColorProvider.notifier).setColor(color),
+                child: Container(
+                  margin: const EdgeInsets.only(right: 10),
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                    border: selected
+                        ? Border.all(color: Colors.white, width: 2.5)
+                        : null,
+                    boxShadow: selected
+                        ? [BoxShadow(color: color.withValues(alpha: 0.6), blurRadius: 6, spreadRadius: 1)]
+                        : null,
+                  ),
+                  child: selected
+                      ? const Icon(Icons.check, size: 16, color: Colors.black)
+                      : null,
+                ),
+              );
+            }).toList(),
           ),
         ],
       ),
@@ -229,6 +129,7 @@ class _PreferencesCard extends ConsumerWidget {
           DropdownButton<String>(
             value: currency,
             dropdownColor: AppColors.surface,
+            borderRadius: BorderRadius.circular(8),
             underline: const SizedBox.shrink(),
             items: _currencies
                 .map((c) => DropdownMenuItem(value: c, child: Text(c)))

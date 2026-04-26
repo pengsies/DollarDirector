@@ -45,6 +45,7 @@ class AssetsScreen extends ConsumerWidget {
                         CurrencyText(
                           asset.balance,
                           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          colored: true,
                         ),
                         const SizedBox(width: 4),
                         const Icon(Icons.chevron_right, color: AppColors.textSecondary, size: 20),
@@ -147,6 +148,7 @@ class _AddAssetSheetState extends State<AddAssetSheet> {
               value: _type,
               decoration: const InputDecoration(labelText: 'Type'),
               dropdownColor: AppColors.surface,
+              borderRadius: BorderRadius.circular(8),
               items: AssetType.values.map((t) {
                 final label = switch (t) {
                   AssetType.cash => 'Cash',

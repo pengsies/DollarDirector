@@ -40,4 +40,15 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase> with _$TransactionsD
 
   Future<int> deleteByAssetId(String assetId) =>
       (delete(transactionsTable)..where((t) => t.assetId.equals(assetId))).go();
+
+  Future<double> getSpendingByAssetInRange(
+      String assetId, DateTime from, DateTime to) async {
+    final rows = await (select(transactionsTable)
+          ..where((t) =>
+              t.assetId.equals(assetId) &
+              t.type.equals('subtract') &
+              t.date.isBetweenValues(from, to)))
+        .get();
+    return rows.fold<double>(0.0, (sum, t) => sum + t.amount);
+  }
 }

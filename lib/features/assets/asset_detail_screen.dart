@@ -66,7 +66,9 @@ class _AssetDetailScreenState extends ConsumerState<AssetDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final assetAsync = ref.watch(assetByIdProvider(widget.id));
+    final assetAsync = ref.watch(assetsStreamProvider).whenData(
+      (list) => list.where((a) => a.id == widget.id).firstOrNull,
+    );
     final txnsAsync = ref.watch(transactionsByAssetProvider(widget.id));
 
     return assetAsync.when(
@@ -88,7 +90,7 @@ class _AssetDetailScreenState extends ConsumerState<AssetDetailScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Text('Balance', style: TextStyle(color: AppColors.textSecondary, fontSize: 14)),
-                    CurrencyText(asset.balance, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                    CurrencyText(asset.balance, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold), colored: true),
                   ],
                 ),
               ),
@@ -115,6 +117,7 @@ class _AssetDetailScreenState extends ConsumerState<AssetDetailScreen> {
                 value: _txnType,
                 decoration: const InputDecoration(labelText: 'Type'),
                 dropdownColor: AppColors.surface,
+                borderRadius: BorderRadius.circular(8),
                 items: const [
                   DropdownMenuItem(value: TransactionType.add, child: Text('Add')),
                   DropdownMenuItem(value: TransactionType.subtract, child: Text('Subtract')),
@@ -382,9 +385,18 @@ class _TransactionTile extends StatelessWidget {
             child: Text(txn.description, style: const TextStyle(fontSize: 13), maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
           const SizedBox(width: 8),
-          CurrencyText(txn.amount, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-          const SizedBox(width: 8),
-          RelativeTime(txn.date),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              CurrencyText(
+                type == TransactionType.subtract ? -txn.amount : txn.amount,
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                showSign: true,
+                colored: true,
+              ),
+              RelativeTime(txn.date),
+            ],
+          ),
         ],
       ),
     );

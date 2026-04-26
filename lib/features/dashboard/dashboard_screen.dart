@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/providers/assets_provider.dart';
 import '../../core/providers/transactions_provider.dart';
-import '../../core/providers/settings_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/currency_text.dart';
@@ -15,41 +14,12 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final assetsAsync = ref.watch(assetsStreamProvider);
     final txnsAsync = ref.watch(transactionsStreamProvider);
-    final authAsync = ref.watch(authNotifierProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('DollarDirector')),
       body: ListView(
         padding: const EdgeInsets.all(16),
-        children: [
-          // Auth status card
-          AppCard(
-            child: authAsync.when(
-              data: (user) => user != null
-                  ? Text(
-                      'Signed in as ${user['email']}',
-                      style: const TextStyle(color: AppColors.primary, fontSize: 14),
-                    )
-                  : Row(
-                      children: [
-                        const Expanded(
-                          child: Text(
-                            'Not signed in',
-                            style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () => context.go('/settings'),
-                          child: const Text('Sign In'),
-                        ),
-                      ],
-                    ),
-              loading: () => const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)),
-              error: (_, _) => const SizedBox.shrink(),
-            ),
-          ),
-          const SizedBox(height: 16),
-
+        children: [ 
           // Summary row
           assetsAsync.when(
             data: (assets) => txnsAsync.when(

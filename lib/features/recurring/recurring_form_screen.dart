@@ -156,6 +156,7 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
                   value: _assetId,
                   decoration: const InputDecoration(labelText: 'Asset'),
                   dropdownColor: AppColors.surface,
+                  borderRadius: BorderRadius.circular(8),
                   items: assets.map((a) => DropdownMenuItem(value: a.id, child: Text(a.name))).toList(),
                   onChanged: (v) => setState(() => _assetId = v),
                   validator: (v) => v == null ? 'Select an asset' : null,
@@ -180,6 +181,7 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
                 value: _type,
                 decoration: const InputDecoration(labelText: 'Type'),
                 dropdownColor: AppColors.surface,
+                borderRadius: BorderRadius.circular(8),
                 items: const [
                   DropdownMenuItem(value: TransactionType.add, child: Text('Add')),
                   DropdownMenuItem(value: TransactionType.subtract, child: Text('Subtract')),
@@ -191,6 +193,7 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
                 value: _frequency,
                 decoration: const InputDecoration(labelText: 'Frequency'),
                 dropdownColor: AppColors.surface,
+                borderRadius: BorderRadius.circular(8),
                 items: const [
                   DropdownMenuItem(value: RecurringFrequency.daily, child: Text('Daily')),
                   DropdownMenuItem(value: RecurringFrequency.weekly, child: Text('Weekly')),
@@ -244,6 +247,7 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
                     value: _conditionAssetId,
                     decoration: const InputDecoration(labelText: 'Trigger when asset'),
                     dropdownColor: AppColors.surface,
+                    borderRadius: BorderRadius.circular(8),
                     items: assets.map((a) => DropdownMenuItem(value: a.id, child: Text(a.name))).toList(),
                     onChanged: (v) => setState(() => _conditionAssetId = v),
                   ),
@@ -255,6 +259,7 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
                   value: _triggerType,
                   decoration: const InputDecoration(labelText: 'Event type'),
                   dropdownColor: AppColors.surface,
+                  borderRadius: BorderRadius.circular(8),
                   items: const [
                     DropdownMenuItem(value: TriggerType.increases, child: Text('increases')),
                     DropdownMenuItem(value: TriggerType.decreases, child: Text('decreases')),

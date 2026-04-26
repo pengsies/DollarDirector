@@ -21,12 +21,12 @@ class AppColors {
   static const lightTextSecondary = Color(0xFF666666);
 }
 
-ThemeData buildDarkTheme() {
+ThemeData buildDarkTheme({Color primary = AppColors.primary}) {
   return ThemeData(
     brightness: Brightness.dark,
     scaffoldBackgroundColor: AppColors.background,
-    colorScheme: const ColorScheme.dark(
-      primary: AppColors.primary,
+    colorScheme: ColorScheme.dark(
+      primary: primary,
       surface: AppColors.surface,
       error: AppColors.danger,
     ),
@@ -62,7 +62,7 @@ ThemeData buildDarkTheme() {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(6),
-        borderSide: const BorderSide(color: AppColors.primary),
+        borderSide: BorderSide(color: primary),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(6),
@@ -77,7 +77,7 @@ ThemeData buildDarkTheme() {
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.primary,
+        backgroundColor: primary,
         foregroundColor: Colors.black,
         minimumSize: const Size(double.infinity, 48),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
@@ -86,32 +86,32 @@ ThemeData buildDarkTheme() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.primary,
+        foregroundColor: primary,
         minimumSize: const Size(double.infinity, 48),
-        side: const BorderSide(color: AppColors.primary),
+        side: BorderSide(color: primary),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+      style: TextButton.styleFrom(foregroundColor: primary),
     ),
-    floatingActionButtonTheme: const FloatingActionButtonThemeData(
-      backgroundColor: AppColors.primary,
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: primary,
       foregroundColor: Colors.black,
       elevation: 0,
     ),
-    bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+    bottomNavigationBarTheme: BottomNavigationBarThemeData(
       backgroundColor: AppColors.surface,
-      selectedItemColor: AppColors.primary,
+      selectedItemColor: primary,
       unselectedItemColor: AppColors.textSecondary,
       type: BottomNavigationBarType.fixed,
       elevation: 0,
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? AppColors.primary : AppColors.textSecondary),
+          states.contains(WidgetState.selected) ? primary : AppColors.textSecondary),
       trackColor: WidgetStateProperty.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? AppColors.primary.withValues(alpha: 0.4) : AppColors.border),
+          states.contains(WidgetState.selected) ? primary.withValues(alpha: 0.4) : AppColors.border),
     ),
     chipTheme: ChipThemeData(
       backgroundColor: AppColors.card,
@@ -132,12 +132,12 @@ ThemeData buildDarkTheme() {
   );
 }
 
-ThemeData buildLightTheme() {
+ThemeData buildLightTheme({Color primary = AppColors.primary}) {
   return ThemeData(
     brightness: Brightness.light,
     scaffoldBackgroundColor: AppColors.lightBackground,
-    colorScheme: const ColorScheme.light(
-      primary: AppColors.primary,
+    colorScheme: ColorScheme.light(
+      primary: primary,
       surface: AppColors.lightSurface,
       error: AppColors.danger,
     ),
@@ -173,14 +173,14 @@ ThemeData buildLightTheme() {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(6),
-        borderSide: const BorderSide(color: AppColors.primary),
+        borderSide: BorderSide(color: primary),
       ),
       hintStyle: const TextStyle(color: AppColors.lightTextSecondary, fontSize: 16),
       labelStyle: const TextStyle(color: AppColors.lightTextSecondary),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.primary,
+        backgroundColor: primary,
         foregroundColor: Colors.black,
         minimumSize: const Size(double.infinity, 48),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
@@ -189,32 +189,32 @@ ThemeData buildLightTheme() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.primary,
+        foregroundColor: primary,
         minimumSize: const Size(double.infinity, 48),
-        side: const BorderSide(color: AppColors.primary),
+        side: BorderSide(color: primary),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+      style: TextButton.styleFrom(foregroundColor: primary),
     ),
-    floatingActionButtonTheme: const FloatingActionButtonThemeData(
-      backgroundColor: AppColors.primary,
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: primary,
       foregroundColor: Colors.black,
       elevation: 0,
     ),
-    bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+    bottomNavigationBarTheme: BottomNavigationBarThemeData(
       backgroundColor: AppColors.lightSurface,
-      selectedItemColor: AppColors.primary,
+      selectedItemColor: primary,
       unselectedItemColor: AppColors.lightTextSecondary,
       type: BottomNavigationBarType.fixed,
       elevation: 0,
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? AppColors.primary : AppColors.lightTextSecondary),
+          states.contains(WidgetState.selected) ? primary : AppColors.lightTextSecondary),
       trackColor: WidgetStateProperty.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? AppColors.primary.withValues(alpha: 0.4) : AppColors.lightBorder),
+          states.contains(WidgetState.selected) ? primary.withValues(alpha: 0.4) : AppColors.lightBorder),
     ),
     chipTheme: ChipThemeData(
       backgroundColor: AppColors.lightCard,
